@@ -1,0 +1,26 @@
+{
+  "Lite": {
+    "from": "Compat",
+    "disable_mods": [
+      "RAD Fixed Plugin TTW",
+      "RAD - Overhaul - with Injection Fix",
+      "RAD - Overhaul",
+      "Immersive Recoil NPC 1.3"
+    ],
+    "remove_plugins": [
+      "IRNPC.esp",
+      "RAD.esp",
+      "RAD-Fixed-TTW.esp"
+    ]
+  },
+  "TTW QA": {
+    "from": "Lite",
+    "disable_mods": [
+      "NewVegasQuickStart kor patch",
+      "NewVegasQuickStart"
+    ],
+    "remove_plugins": [
+      "NewVegasQuickStart.esp"
+    ]
+  }
+}
