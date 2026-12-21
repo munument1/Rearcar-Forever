@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 
-def launch(root, mode, no_general_subtitles=False):
+def launch(root, mode, no_general_subtitles=False, check_assets=False):
     prefs = json.loads((root / "NVForever-Local/paths.json").read_text(encoding="utf8"))
     if Path(prefs["instance"]).resolve() != root.resolve():
         raise ValueError("경로가 달라졌습니다. 원래 위치로 돌리거나 별도 폴더에 다시 생성하세요.")
@@ -21,7 +21,13 @@ def launch(root, mode, no_general_subtitles=False):
             raise FileNotFoundError(item)
     if not (Path(prefs["pack"]) / "mods").is_dir():
         raise ValueError("원본 리어카팩의 mods 폴더를 찾을 수 없습니다.")
-    for name, digest in prefs["files"].items():
+    for name in prefs.get("excluded", []):
+        if (root / name).exists():
+            raise ValueError(f"제외한 설정 파일이 다시 생겼습니다. {name}")
+    files = prefs["files"]
+    if check_assets:
+        files.update(prefs.get("assets", {}))
+    for name, digest in files.items():
         if sha256((root / name).read_bytes()).hexdigest() != digest:
             raise ValueError(f"생성 후 파일이 바뀌었습니다. 변경 사항을 확인하세요. {name}")
     cmd = [str(exe), "--mo2", str(root), "--profile", profile, "--data", str(data),
@@ -49,8 +55,8 @@ def main():
         mode = input("실행할 번호 [1]  ").strip() or "1"
     if mode and mode not in ("1", "2", "3"):
         parser.error("1, 2, 3 중에서 선택하세요.")
-    for choice in ([mode] if mode else ["1", "2", "3"]):
-        cmd, env = launch(root, choice, args.no_general_subtitles)
+    for index, choice in enumerate([mode] if mode else ["1", "2", "3"]):
+        cmd, env = launch(root, choice, args.no_general_subtitles, args.check and index == 0)
         print(cmd[4], flush=True)
         if not args.check:
             if os.name == "nt":

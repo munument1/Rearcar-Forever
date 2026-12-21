@@ -1,6 +1,6 @@
 # 리어카팩 원본을 유지하는 실행 방법
 
-Windows에서 리어카팩 3.0, TTW 3.4, NVForever 0.10.0과 Python 3.10 이상을 사용합니다. `python --version`으로 설치를 확인하세요. 표준 라이브러리만 사용합니다. [측정 결과와 확인 범위](qa-20261221.md)
+Windows에서 리어카팩 3.0, TTW 3.4, NVForever 0.10.0과 Python 3.10 이상을 사용합니다. `python --version`으로 설치를 확인하세요. 표준 라이브러리만 사용합니다. [팩 호환 시험](pack-qa.md) · [이전 로딩 측정](qa-20261221.md)
 
 ## 새 폴더에 준비하기
 
@@ -25,7 +25,7 @@ python -B tools/prepare_instance.py @paths
 & 'D:\RearCar-NVForever-Test\Start-RearCar.cmd' --check
 ```
 
-첫 명령은 새 폴더에 프로필과 덮어쓰기 파일을 만듭니다. 두 번째 명령은 경로와 생성된 파일의 무결성을 검사합니다. 모드 전체의 호환성, 화면, 게임 진행은 게임에서 따로 확인해야 합니다.
+첫 명령은 새 폴더에 프로필과 덮어쓰기 파일을 만듭니다. 두 번째 명령은 경로와 생성된 파일의 무결성을 검사합니다. `--check`는 복사한 애니메이션·음향·메시·텍스처의 해시까지 확인합니다. 평소 실행에서는 대용량 파일 네 종류의 해시 검사를 생략하고 실행기·프로필·스크립트·설정 등은 계속 검사합니다. 게임이 기록하는 전용 사용자 설정과 세이브는 고정 해시 검사에서 제외됩니다.
 
 ## 플레이하기
 
@@ -51,6 +51,13 @@ python -B tools/prepare_instance.py @paths
 
 Compat에서는 MO2에서 우선순위가 가장 높은 IRNPC와 RAD의 숫자 설정이 있을 때만 `NVForever-Local\Compat\mods\GameRoot\data\config`에 초기 사본을 만듭니다. 원본의 `overwrite`에 저장된 RAD 설정도 이 복사 대상에 포함됩니다. 실행할 때마다 새로 복사하지 않습니다.
 
+### 팩에서 생성하는 추가 파일
+
+- Titans의 독립 사본에 약 262 MiB가 필요합니다. 모드 순서는 유지하고 A3-21의 비어 있는 2HA 요청 파일만 제외합니다. 원본 폴더와 연결된 하드 링크는 만들지 않습니다. 이 사본에는 원본 모드 파일이 들어 있으므로 공유하지 마세요.
+- M.U.X. 화면, 무기 조건 및 애니메이션 등록, 트럭 타이머를 전용 MO2 덮어쓰기로 설정합니다. RAD 메뉴는 Compat에서만 사용합니다. TTW 3.4의 `Fallout - Misc.bsa`에서 메뉴 세 개를 읽어 독립 파일로 만듭니다. 게임 설치 폴더에 있는 동명 아카이브는 대체 입력으로 사용하지 않습니다.
+- Consistent Pip-Boy Icons에서 실제로 선택되는 표 41개를 각 프로필의 `mods\GameRoot\data\config\ConsistentPipboyIcons`에 처음 한 번 복사합니다. 이 표도 원본 모드에 포함된 자료라서 생성한 폴더는 개인 PC에서만 사용합니다.
+- 모드나 우선순위를 바꿨다면 새 출력 폴더로 다시 검사합니다. 모드 원본이나 새 버전이 맞지 않을 때는 아래 옵션으로 해당 변경을 분리해 시험할 수 있습니다. 생성한 폴더의 `paths.json`이나 원본 모드를 직접 고쳐 검사를 우회하지 마세요.
+
 ## 개발용 대조군 만들기
 
 다른 이름의 새 출력 폴더를 지정하고 다음 옵션을 필요에 따라 붙입니다. 비교할 때는 한 가지 조건만 바꾸세요.
@@ -58,7 +65,12 @@ Compat에서는 MO2에서 우선순위가 가장 높은 IRNPC와 RAD의 숫자 �
 | 옵션 | 변경 |
 | --- | --- |
 | `--without-dad-fix` | 원본 DAD의 개별 이벤트 등록 사용 |
-| `--without-ui-fix` | 원본 M.U.X.와 Vanilla UI Extension의 XML 사용 |
+| `--without-ui-fix` | UI XML, 나침반, 탄약 표시, TTW 메뉴 보정 모두 제외 |
+| `--without-icon-fix` | 세 프로필의 핍보이 아이콘 표 초기 복사만 생략 |
+| `--without-titans-fix` | Titans 폴더를 복사하지 않고 원래 A3-21 요청까지 사용 |
+| `--without-interact-fix` | Hit B42 무기 획득 조건을 원래 파일로 비교 |
+| `--without-weapon-fix` | Fafnir, True Minigun, 선택 무기 목록 등록 보정 제외 |
+| `--without-truck-fix` | 트럭의 지역 이동 타이머 보정 제외. 이동 중 조작이 잠기는 증상이 있어 시험용 저장에서만 비교 |
 | `--without-config` | Compat에서 IRNPC·RAD 초기 설정 복사 생략 |
 
 이전 [ZIP 방식](reproduce.md)은 첫 시험을 재현할 때 사용합니다. 이 문서의 별도 실행 폴더와 섞지 마세요. 생성한 폴더는 로컬 전용입니다. 모드 파일, INI, 로그, 세이브나 그 압축본을 GitHub에 올리지 마세요.

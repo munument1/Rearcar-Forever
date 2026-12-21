@@ -38,6 +38,32 @@ def masters(path):
     return tuple(out)
 
 
+def top_records(path, wanted):
+    """Yield flat TES4 records with a stream positioned at the payload.
+
+    Consumers may read up to size bytes before advancing. WEAP, AMMO, and
+    FLST are top-level groups. Do not use this for nested world/cell records.
+    """
+    size = path.stat().st_size
+    with path.open("rb") as stream:
+        end = 0
+        while (start := stream.tell()) < size:
+            header = stream.read(24)
+            if len(header) != 24:
+                raise ValueError(f"Truncated header in {path.name}")
+            sig, n, flags, fid = unpack_from("<4sIII", header)
+            group = sig == b"GRUP"
+            stop = start + n + (0 if group else 24)
+            if stop < start + 24 or stop > size or (start < end and stop > end):
+                raise ValueError(f"Invalid record bounds in {path.name}")
+            if group and header[8:12] in wanted:
+                end = stop
+                continue
+            if sig in wanted:
+                yield sig, fid, flags, n, stream
+            stream.seek(stop)
+
+
 class Pack:
     def __init__(self, pack, data):
         self.mods = pack / "mods"
@@ -82,7 +108,15 @@ class Pack:
     def original(self, dirs, rel, allow_overwrite=False):
         if not allow_overwrite and (self.overwrite / rel).exists():
             raise ValueError(f"MO2 overwrite shadows {rel}")
+        key = str(rel).casefold()
+        plugin = ("/" not in key and "\\" not in key
+                  and key.endswith((".esp", ".esm", ".esl")))
         for folder in dirs:
+            if plugin:
+                match = self._plugins(folder).get(key)
+                if match is not None:
+                    return match
+                continue
             candidate = folder / rel
             if candidate.is_file():
                 return candidate

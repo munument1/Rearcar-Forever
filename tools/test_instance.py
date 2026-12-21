@@ -115,11 +115,13 @@ class InstanceTests(unittest.TestCase):
         args = self.pack, self.engine, self.data, self.dest
         with patch.object(Pack, "inspect", return_value=([self.data], 0)), \
                 patch.object(instance, "layout", return_value={fixes.LIGHT: build.FIXES[0]}), \
+                patch.object(instance.pack_hud, "additions", return_value=[]), \
                 patch.object(Pack, "original", return_value=self.data / "FalloutNV.esm"), \
                 patch.object(instance, "patch", return_value=b"patched"):
-            instance.prepare(*args, check=True)
+            options = dict(titans=False, interact=False, weapons=False, truck=False, icons=False)
+            instance.prepare(*args, check=True, **options)
             self.assertFalse(self.dest.exists())
-            instance.prepare(*args)
+            instance.prepare(*args, **options)
         homes = set()
         for i, label in enumerate(build.LABELS, 1):
             cmd, env = play.launch(self.dest, str(i))
