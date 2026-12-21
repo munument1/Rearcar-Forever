@@ -35,6 +35,9 @@
 *.xml
 paths.json
 gr_SILE.txt
+gr_DynamicAmbientDialogue.txt
+*.gek
+*.nvse
 *.bin
 *.tmp
 *.patch
